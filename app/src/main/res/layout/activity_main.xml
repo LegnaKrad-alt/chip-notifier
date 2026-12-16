@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="28dp"
+    android:background="#FDFBF7">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CHIP Moda"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#111111"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Durum: Giriş yapılmadı"
+        android:textSize="14sp"
+        android:textColor="#444444"
+        android:gravity="center"
+        android:layout_marginBottom="22dp" />
+
+    <EditText
+        android:id="@+id/usernameInput"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Kullanıcı Adı"
+        android:inputType="text"
+        android:paddingHorizontal="14dp"
+        android:background="@android:drawable/edit_text"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/passwordInput"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Şifre"
+        android:inputType="textPassword"
+        android:paddingHorizontal="14dp"
+        android:background="@android:drawable/edit_text"
+        android:layout_marginBottom="18dp" />
+
+    <Button
+        android:id="@+id/activateBtn"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="BİLDİRİMLERİ AKTİFLEŞTİR"
+        android:backgroundTint="#111111"
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/testNotificationBtn"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:text="TEST BİLDİRİMİ GÖNDER"
+        android:backgroundTint="#555555"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>

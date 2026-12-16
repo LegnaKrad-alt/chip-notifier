@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "398830223000",
+    "firebase_url": "https://chip-fcd53-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "chip-fcd53",
+    "storage_bucket": "chip-fcd53.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398830223000:android:8a324f8d67e187bbb51aed",
+        "android_client_info": {
+          "package_name": "com.chip.notifier"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUjCL3RY93OrMI70NZJOfAMCm2W4Slexo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
