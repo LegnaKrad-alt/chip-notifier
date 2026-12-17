@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private val reqNotif = 1001
     private val reqMic = 1002
     private val reqCamera = 1003
+	private val reqBtConnect = 1004
 
     private lateinit var notifPermStatusIcon: TextView
     private lateinit var batteryPermStatusIcon: TextView
@@ -351,7 +352,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestInitialPermissionsIfNeeded() {
         val prefs = getSharedPreferences(prefsName, MODE_PRIVATE)
-        if (prefs.getBoolean("initial_perms_requested", false)) return
+        if (prefs.getBoolean("initial_perms_requested", false)) {
+            requestBluetoothPermissionIfNeeded()
+            return
+        }
 
         val needed = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -365,12 +369,18 @@ class MainActivity : AppCompatActivity() {
         if (!isRuntimePermissionGranted(Manifest.permission.CAMERA)) {
             needed.add(Manifest.permission.CAMERA)
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !isRuntimePermissionGranted(Manifest.permission.BLUETOOTH_CONNECT)
+        ) {
+            needed.add(Manifest.permission.BLUETOOTH_CONNECT)
+        }
 
         prefs.edit()
             .putBoolean("initial_perms_requested", true)
             .putBoolean("mic_asked", true)
             .putBoolean("cam_asked", true)
             .putBoolean("notif_asked", true)
+            .putBoolean("bt_connect_asked", true)
             .apply()
 
         if (needed.isNotEmpty()) {
@@ -379,6 +389,19 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean("initial_battery_prompted", true).apply()
             requestIgnoreBatteryOptimizations()
         }
+    }
+
+    private fun requestBluetoothPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        if (isRuntimePermissionGranted(Manifest.permission.BLUETOOTH_CONNECT)) return
+        val prefs = getSharedPreferences(prefsName, MODE_PRIVATE)
+        if (prefs.getBoolean("bt_connect_asked", false)) return
+        prefs.edit().putBoolean("bt_connect_asked", true).apply()
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.BLUETOOTH_CONNECT),
+            reqBtConnect
+        )
     }
 
     private fun updatePermissionIndicators() {
