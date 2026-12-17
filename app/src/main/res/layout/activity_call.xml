@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/callRootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0E0E10">
+
+    <!-- Remote full-screen video (for video calls) -->
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/remoteVideoView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Local PiP video preview (for video calls) -->
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/localVideoView"
+        android:layout_width="112dp"
+        android:layout_height="160dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="16dp"
+        android:visibility="gone" />
+
+    <!-- Audio / waiting avatar overlay -->
+    <LinearLayout
+        android:id="@+id/audioAvatarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingBottom="100dp">
+
+        <TextView
+            android:id="@+id/callPartnerInitial"
+            android:layout_width="108dp"
+            android:layout_height="108dp"
+            android:background="@drawable/bg_avatar_circle"
+            android:gravity="center"
+            android:text="?"
+            android:textSize="42sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:id="@+id/callPartnerName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Kullanıcı"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/callTypeLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sesli Arama"
+            android:textSize="14sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:id="@+id/callStatusTextCenter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hazırlanıyor..."
+            android:textSize="16sp"
+            android:textColor="#E0E0E0" />
+    </LinearLayout>
+
+    <!-- Top status badge (visible during active video calls) -->
+    <LinearLayout
+        android:id="@+id/videoTopBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="22dp"
+        android:layout_marginStart="16dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:background="#99000000"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/videoBadgePartner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Kullanıcı"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/videoBadgeStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Bağlanıyor..."
+            android:textSize="12sp"
+            android:textColor="#DDDDDD" />
+    </LinearLayout>
+
+    <!-- Incoming call buttons (Accept / Reject) -->
+    <LinearLayout
+        android:id="@+id/incomingControlsLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingVertical="32dp"
+        android:paddingHorizontal="24dp"
+        android:background="#CC000000"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginEnd="56dp">
+
+            <ImageButton
+                android:id="@+id/rejectCallBtn"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="@drawable/bg_circle_red"
+                android:src="@drawable/ic_call_end"
+                android:contentDescription="Reddet"
+                android:scaleType="centerInside" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reddet"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <ImageButton
+                android:id="@+id/acceptCallBtn"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="@drawable/bg_circle_green"
+                android:src="@drawable/ic_call_accept"
+                android:contentDescription="Kabul Et"
+                android:scaleType="centerInside" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kabul Et"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Active call controls -->
+    <LinearLayout
+        android:id="@+id/activeControlsLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp"
+        android:paddingHorizontal="16dp"
+        android:background="#CC000000"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="18dp">
+
+            <ImageButton
+                android:id="@+id/muteBtn"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_dark"
+                android:src="@drawable/ic_mic_on"
+                android:contentDescription="Mikrofon"
+                android:scaleType="centerInside"
+                android:layout_marginHorizontal="10dp" />
+
+            <ImageButton
+                android:id="@+id/speakerBtn"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_dark"
+                android:src="@drawable/ic_speaker_off"
+                android:contentDescription="Hoparlör"
+                android:scaleType="centerInside"
+                android:layout_marginHorizontal="10dp" />
+
+            <ImageButton
+                android:id="@+id/cameraToggleBtn"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_dark"
+                android:src="@drawable/ic_cam_on"
+                android:contentDescription="Kamera Aç/Kapat"
+                android:scaleType="centerInside"
+                android:layout_marginHorizontal="10dp"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/switchCameraBtn"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_dark"
+                android:src="@drawable/ic_cam_switch"
+                android:contentDescription="Kamera Değiştir"
+                android:scaleType="centerInside"
+                android:layout_marginHorizontal="10dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/endCallBtn"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:background="@drawable/bg_circle_red"
+            android:src="@drawable/ic_call_end"
+            android:contentDescription="Görüşmeyi Bitir"
+            android:scaleType="centerInside" />
+    </LinearLayout>
+
+</FrameLayout>
