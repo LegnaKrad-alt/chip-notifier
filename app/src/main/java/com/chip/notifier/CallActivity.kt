@@ -1,5 +1,8 @@
 package com.chip.notifier
 
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.media.AudioDeviceCallback
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -132,6 +135,10 @@ class CallActivity : AppCompatActivity() {
     private var audioManager: AudioManager? = null
     private var previousAudioMode = AudioManager.MODE_NORMAL
     private var proximityWakeLock: PowerManager.WakeLock? = null
+	private var audioDeviceCallback: AudioDeviceCallback? = null
+    private var scoStateReceiver: BroadcastReceiver? = null
+    private var scoReceiverRegistered = false
+    private var isBluetoothScoActive = false	
 
     private var callStartTimeMs = 0L
     private var callDurationRunnable: Runnable? = null
@@ -884,11 +891,118 @@ class CallActivity : AppCompatActivity() {
         cameraToggleBtn.setColorFilter(if (isCameraOff) 0xFF111111.toInt() else 0xFFFFFFFF.toInt())
     }
 
+    private fun hasBluetoothConnectPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.BLUETOOTH_CONNECT
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    private fun findBluetoothOrWiredDevice(am: AudioManager): AudioDeviceInfo? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val devices = am.availableCommunicationDevices
+            if (hasBluetoothConnectPermission()) {
+                devices.firstOrNull {
+                    it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER
+                }?.let { return it }
+            }
+            return devices.firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                    it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
+            }
+        } else {
+            val outputs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            return outputs.firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    it.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                    it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
+            }
+        }
+    }
+
+    private fun hasExternalAudioDevice(): Boolean {
+        val am = audioManager ?: return false
+        return findBluetoothOrWiredDevice(am) != null
+    }
+
+    private fun registerAudioRouteListeners(am: AudioManager) {
+        if (audioDeviceCallback == null) {
+            val callback = object : AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+                    if (!isCleanedUp && !isSpeakerOn) {
+                        applyAudioOutputRoute()
+                        updateProximityLock()
+                    }
+                }
+
+                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+                    if (!isCleanedUp && !isSpeakerOn) {
+                        applyAudioOutputRoute()
+                        updateProximityLock()
+                    }
+                }
+            }
+            audioDeviceCallback = callback
+            am.registerAudioDeviceCallback(callback, mainHandler)
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !scoReceiverRegistered) {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (isCleanedUp) return
+                    val state = intent?.getIntExtra(
+                        AudioManager.EXTRA_SCO_AUDIO_STATE,
+                        AudioManager.SCO_AUDIO_STATE_DISCONNECTED
+                    )
+                    if (state == AudioManager.SCO_AUDIO_STATE_CONNECTED && !isSpeakerOn) {
+                        @Suppress("DEPRECATION")
+                        am.isBluetoothScoOn = true
+                        isBluetoothScoActive = true
+                    } else if (state == AudioManager.SCO_AUDIO_STATE_DISCONNECTED) {
+                        isBluetoothScoActive = false
+                    }
+                }
+            }
+            scoStateReceiver = receiver
+            registerReceiver(receiver, IntentFilter(AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED))
+            scoReceiverRegistered = true
+        }
+    }
+
+    private fun unregisterAudioRouteListeners(am: AudioManager) {
+        audioDeviceCallback?.let {
+            try { am.unregisterAudioDeviceCallback(it) } catch (_: Exception) {}
+        }
+        audioDeviceCallback = null
+
+        if (scoReceiverRegistered) {
+            scoStateReceiver?.let {
+                try { unregisterReceiver(it) } catch (_: Exception) {}
+            }
+            scoStateReceiver = null
+            scoReceiverRegistered = false
+        }
+    }
+
     private fun setupAudioRouting() {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audioManager = am
         previousAudioMode = am.mode
         am.mode = AudioManager.MODE_IN_COMMUNICATION
+
+        // Kulaklık bağlıysa görüntülü aramada da başlangıçta kulaklık kullanılsın
+        if (hasExternalAudioDevice()) {
+            isSpeakerOn = false
+            runOnUiThread { updateControlIcons() }
+        }
+
+        registerAudioRouteListeners(am)
         applyAudioOutputRoute()
     }
 
@@ -896,29 +1010,67 @@ class CallActivity : AppCompatActivity() {
     private fun applyAudioOutputRoute() {
         val am = audioManager ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val desiredType = if (isSpeakerOn) {
-                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+            if (isSpeakerOn) {
+                val speaker = am.availableCommunicationDevices
+                    .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                if (speaker != null) {
+                    if (!am.setCommunicationDevice(speaker)) am.clearCommunicationDevice()
+                } else {
+                    am.clearCommunicationDevice()
+                }
             } else {
-                AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
-            }
-            val device = am.availableCommunicationDevices.firstOrNull { it.type == desiredType }
-            if (device != null) {
-                am.setCommunicationDevice(device)
-            } else {
-                am.clearCommunicationDevice()
+                val external = findBluetoothOrWiredDevice(am)
+                if (external != null) {
+                    if (!am.setCommunicationDevice(external)) am.clearCommunicationDevice()
+                } else {
+                    val earpiece = am.availableCommunicationDevices
+                        .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
+                    if (earpiece != null) {
+                        am.setCommunicationDevice(earpiece)
+                    } else {
+                        am.clearCommunicationDevice()
+                    }
+                }
             }
         } else {
-            am.isSpeakerphoneOn = isSpeakerOn
+            if (isSpeakerOn) {
+                stopLegacyBluetoothSco(am)
+                am.isSpeakerphoneOn = true
+            } else {
+                val hasBtSco = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                    .any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+                am.isSpeakerphoneOn = false
+                if (hasBtSco) {
+                    if (!isBluetoothScoActive) {
+                        am.startBluetoothSco()
+                    }
+                } else {
+                    stopLegacyBluetoothSco(am)
+                }
+            }
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun stopLegacyBluetoothSco(am: AudioManager) {
+        try {
+            if (isBluetoothScoActive || am.isBluetoothScoOn) {
+                am.isBluetoothScoOn = false
+                am.stopBluetoothSco()
+            }
+        } catch (_: Exception) {}
+        isBluetoothScoActive = false
     }
 
     @Suppress("DEPRECATION")
     private fun restoreAudioRouting() {
         val am = audioManager ?: return
+        unregisterAudioRouteListeners(am)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 am.clearCommunicationDevice()
             } else {
+                stopLegacyBluetoothSco(am)
                 am.isSpeakerphoneOn = false
             }
             am.mode = previousAudioMode
@@ -928,7 +1080,7 @@ class CallActivity : AppCompatActivity() {
 
     @SuppressLint("WakelockTimeout")
     private fun updateProximityLock() {
-        if (isVideo || isSpeakerOn) {
+        if (isVideo || isSpeakerOn || hasExternalAudioDevice()) {
             releaseProximityLock()
             return
         }
