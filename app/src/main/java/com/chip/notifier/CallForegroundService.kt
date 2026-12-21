@@ -63,7 +63,7 @@ class CallForegroundService : Service() {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Devam Eden Görüşme",
+                "Anlık İndirim Fırsatları",
                 NotificationManager.IMPORTANCE_LOW
             )
             manager.createNotificationChannel(channel)
@@ -81,7 +81,7 @@ class CallForegroundService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("CHIP Moda - Görüşme devam ediyor")
+            .setContentTitle("CHIP Moda - Anlık indirim devam ediyor")
             .setContentText(partner)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
