@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
 
         val savedUser = prefs.getString("username", "") ?: ""
         if (savedUser.isNotEmpty()) {
-            statusText.text = "Arka plan bildirimleri hazır!"
+            statusText.text = "Anlık indirimler cebinizde!"
             statusText.setTextColor(Color.parseColor("#2E7D32"))
             syncFcmTokenSilently(savedUser)
         }
@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity() {
 
                                 activateBtn.isEnabled = true
                                 statusText.setTextColor(Color.parseColor("#2E7D32"))
-                                statusText.text = "Arka plan bildirimleri hazır!"
+                                statusText.text = "Anlık indirimler cebinizde!"
                                 Toast.makeText(this, "Kurulum tamamlandı.", Toast.LENGTH_SHORT).show()
 
                                 startActiveCallListener()
