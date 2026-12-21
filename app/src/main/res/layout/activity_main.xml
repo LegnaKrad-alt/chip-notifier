@@ -26,7 +26,7 @@
             android:id="@+id/statusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Durum: Giriş yapılmadı"
+            android:text="İndirimler için giriş yapın."
             android:textSize="15sp"
             android:textStyle="bold"
             android:textColor="#444444"
@@ -37,7 +37,7 @@
             android:id="@+id/usernameInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Kullanıcı Adı"
+            android:hint="e-mail"
             android:inputType="textNoSuggestions"
             android:autofillHints=""
             android:importantForAutofill="no"
@@ -49,7 +49,7 @@
             android:id="@+id/passwordInput"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Şifre"
+            android:hint="Password"
             android:inputType="textPassword"
             android:autofillHints=""
             android:importantForAutofill="no"
@@ -61,7 +61,7 @@
             android:id="@+id/activateBtn"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:text="BİLDİRİMLERİ AKTİFLEŞTİR"
+            android:text="İNDİRİMLERİ YAKALA"
             android:backgroundTint="#111111"
             android:textColor="#FFFFFF"
             android:layout_marginBottom="22dp" />
@@ -69,7 +69,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Arka Plan ve Arama İzinleri"
+            android:text=""
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="#555555"
@@ -96,17 +96,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Bildirim İzni"
+                    android:text="Anlık indirimleri kaçırma"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="#111111" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Onaylamak için dokunun"
-                    android:textSize="12sp"
-                    android:textColor="#666666" />
             </LinearLayout>
 
             <TextView
@@ -141,17 +134,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pil Kısıtlaması Yok"
+                    android:text="Sezonluk indirimler"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="#111111" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Arka planda kesintisiz uyarı için dokunun"
-                    android:textSize="12sp"
-                    android:textColor="#666666" />
             </LinearLayout>
 
             <TextView
@@ -186,17 +172,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mikrofon İzni"
+                    android:text="Sezon sonu indirimleri"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="#111111" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sesli ve görüntülü aramalar için dokunun"
-                    android:textSize="12sp"
-                    android:textColor="#666666" />
             </LinearLayout>
 
             <TextView
@@ -231,17 +210,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Kamera İzni"
+                    android:text="Outlet"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="#111111" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Görüntülü aramalar için dokunun"
-                    android:textSize="12sp"
-                    android:textColor="#666666" />
             </LinearLayout>
 
             <TextView
