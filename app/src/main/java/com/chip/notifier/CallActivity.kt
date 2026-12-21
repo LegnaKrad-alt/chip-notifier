@@ -427,9 +427,13 @@ class CallActivity : AppCompatActivity() {
         }
     }
 
-    private fun startWebRtcSession() {
+	private fun startWebRtcSession() {
         if (callStarted || isCleanedUp) return
         callStarted = true
+
+        try {
+            CallForegroundService.start(this, partnerName)
+        } catch (_: Exception) {}
 
         setupAudioRouting()
         if (isVideo) {
@@ -1120,7 +1124,8 @@ class CallActivity : AppCompatActivity() {
         offlineTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
         callerWaitTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
 
-        CallMessagingService.cancelIncomingCallNotification(this)
+		CallMessagingService.cancelIncomingCallNotification(this)
+        CallForegroundService.stop(this)
 
         val ref = callRef
         if (ref != null) {
