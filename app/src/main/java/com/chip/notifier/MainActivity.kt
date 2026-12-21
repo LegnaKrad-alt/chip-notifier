@@ -33,6 +33,17 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.messaging.FirebaseMessaging
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
@@ -120,7 +131,9 @@ class MainActivity : AppCompatActivity() {
 
         updatePermissionIndicators()
         requestInitialPermissionsIfNeeded()
-
+		updatePermissionIndicators()
+        requestInitialPermissionsIfNeeded()
+        checkForAppUpdate()
         activateBtn.setOnClickListener {
             val user = usernameInput.text.toString().trim()
             val pass = passwordInput.text.toString()
@@ -520,5 +533,97 @@ class MainActivity : AppCompatActivity() {
             data = Uri.parse("package:$packageName")
         }
         startActivity(intent)
+    }
+	
+	private fun checkForAppUpdate() {
+        val currentVersionCode = try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+        } catch (_: Exception) {
+            return
+        }
+
+        FirebaseDatabase.getInstance(dbUrl).getReference("appUpdate").get()
+            .addOnSuccessListener { snap ->
+                val latestCode = (snap.child("versionCode").value as? Number)?.toLong() ?: return@addOnSuccessListener
+                val latestName = snap.child("versionName").value?.toString() ?: ""
+                val apkUrl = snap.child("apkUrl").value?.toString() ?: return@addOnSuccessListener
+
+                if (latestCode > currentVersionCode && apkUrl.isNotEmpty() && !isFinishing && !isDestroyed) {
+                    val label = if (latestName.isNotEmpty()) "Yeni sürüm ($latestName) mevcut." else "Yeni bir sürüm mevcut."
+                    AlertDialog.Builder(this)
+                        .setTitle("Güncelleme Mevcut")
+                        .setMessage("$label Güncellemek ister misiniz?")
+                        .setPositiveButton("Güncelle") { _, _ ->
+                            downloadAndInstallApk(apkUrl)
+                        }
+                        .setNegativeButton("Sonra", null)
+                        .show()
+                }
+            }
+    }
+
+    private fun downloadAndInstallApk(apkUrl: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, "Lütfen bu kaynaktan uygulama yüklemeye izin verin.", Toast.LENGTH_LONG).show()
+            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+            return
+        }
+
+        Toast.makeText(this, "Güncelleme indiriliyor...", Toast.LENGTH_SHORT).show()
+
+        Thread {
+            try {
+                val updatesDir = File(cacheDir, "updates").apply { mkdirs() }
+                val apkFile = File(updatesDir, "update.apk")
+
+                val connection = URL(apkUrl).openConnection() as HttpURLConnection
+                connection.instanceFollowRedirects = true
+                connection.connectTimeout = 15000
+                connection.readTimeout = 30000
+                connection.connect()
+
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                    throw Exception("HTTP ${connection.responseCode}")
+                }
+
+                connection.inputStream.use { input ->
+                    apkFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                connection.disconnect()
+
+                runOnUiThread {
+                    installApkFile(apkFile)
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "İndirme hatası: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun installApkFile(apkFile: File) {
+        try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apkFile)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Kurulum başlatılamadı: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
