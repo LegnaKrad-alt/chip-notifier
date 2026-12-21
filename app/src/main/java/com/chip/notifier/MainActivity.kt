@@ -464,7 +464,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestSingleRuntimePermission(permission: String, requestCode: Int, askedPrefKey: String) {
         if (isRuntimePermissionGranted(permission)) {
-            Toast.makeText(this, "İzin zaten onaylanmış.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -481,7 +480,6 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("BatteryLife")
     private fun requestIgnoreBatteryOptimizations() {
         if (isBatteryOptimizationIgnored()) {
-            Toast.makeText(this, "Pil kısıtlaması zaten kaldırılmış.", Toast.LENGTH_SHORT).show()
             return
         }
         try {
