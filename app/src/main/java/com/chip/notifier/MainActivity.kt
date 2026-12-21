@@ -128,7 +128,14 @@ class MainActivity : AppCompatActivity() {
 		updatePermissionIndicators()
         requestInitialPermissionsIfNeeded()
         checkForAppUpdate()
-        activateBtn.setOnClickListener {
+		val appVersionText = findViewById<TextView>(R.id.appVersionText)
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+        appVersionText.text = versionName
+		activateBtn.setOnClickListener {
             val user = usernameInput.text.toString().trim()
             val pass = passwordInput.text.toString()
 
