@@ -270,6 +270,15 @@
                 android:textStyle="bold"
                 android:textColor="#444444" />
         </LinearLayout>
-
+        <TextView
+            android:id="@+id/appVersionText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text=""
+            android:textColor="#888888"
+            android:textSize="11sp" />
+        
     </LinearLayout>
 </ScrollView>
